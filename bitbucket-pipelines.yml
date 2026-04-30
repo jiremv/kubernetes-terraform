@@ -1,0 +1,35 @@
+image: hashicorp/terraform:1.8
+
+pipelines:
+  custom:
+    terraform-infra-plan:
+      - step:
+          name: Terraform Infrastructure Plan
+          script:
+            - cd infrastructure
+            - terraform init
+            - terraform plan
+
+    terraform-infra-apply:
+      - step:
+          name: Terraform Infrastructure Apply
+          script:
+            - cd infrastructure
+            - terraform init
+            - terraform apply -auto-approve
+
+    terraform-platform-plan:
+      - step:
+          name: Terraform Platform Plan
+          script:
+            - cd platform
+            - terraform init
+            - terraform plan
+
+    terraform-platform-apply:
+      - step:
+          name: Terraform Platform Apply
+          script:
+            - cd platform
+            - terraform init
+            - terraform apply -auto-approve

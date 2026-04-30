@@ -1,0 +1,90 @@
+stages:
+  - validate
+  - plan
+  - apply
+  - destroy
+
+variables:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+
+############################################
+# VALIDATION
+############################################
+
+validate_infrastructure:
+  stage: validate
+  script:
+    - cd infrastructure
+    - terraform init -backend=false
+    - terraform fmt -check
+    - terraform validate
+
+validate_platform:
+  stage: validate
+  script:
+    - cd platform
+    - terraform init -backend=false
+    - terraform fmt -check
+    - terraform validate
+
+############################################
+# INFRASTRUCTURE
+############################################
+
+plan_infrastructure:
+  stage: plan
+  when: manual
+  script:
+    - cd infrastructure
+    - terraform init -reconfigure
+    - terraform plan -var-file="infra-production.auto.tfvars" -out=tfplan
+
+apply_infrastructure:
+  stage: apply
+  when: manual
+  script:
+    - cd infrastructure
+    - terraform apply -auto-approve tfplan
+
+############################################
+# PLATFORM (🔥 DEPENDE DE INFRA)
+############################################
+
+plan_platform:
+  stage: plan
+  when: manual
+  needs: ["apply_infrastructure"]   
+  script:
+    - cd platform
+    - terraform init -reconfigure
+    - terraform plan -var-file="platform-production.auto.tfvars" -out=tfplan
+
+apply_platform:
+  stage: apply
+  when: manual
+  needs: ["apply_infrastructure"]   
+  script:
+    - cd platform
+    - terraform apply -auto-approve tfplan
+
+############################################
+# DESTROY (ORDEN INVERSO 🔥)
+############################################
+
+destroy_platform:
+  stage: destroy
+  when: manual
+  script:
+    - cd platform
+    - terraform init -reconfigure
+    - terraform destroy -auto-approve -var-file="platform-production.auto.tfvars"
+
+destroy_infrastructure:
+  stage: destroy
+  when: manual
+  needs: ["destroy_platform"]       
+  script:
+    - cd infrastructure
+    - terraform init -reconfigure
+    - terraform destroy -auto-approve -var-file="infra-production.auto.tfvars"
