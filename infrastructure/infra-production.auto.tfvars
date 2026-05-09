@@ -5,7 +5,7 @@ project_name = "k8s-app"
 ############################################
 # EKS
 ############################################
-cluster_version    = "1.29"
+cluster_version    = "1.34"
 node_instance_types = ["t3.medium"]
 
 node_min_size     = 1
